@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ReclamoCrearSchema } from "@/lib/reclamo-schema";
+import { POLITICA_PRIVACIDAD_VERSION } from "@/lib/politica-privacidad";
 
 /**
  * Libro de Reclamaciones: puente entre el formulario y el backend de OVERSITE.
@@ -96,14 +97,19 @@ export async function POST(req: NextRequest) {
     menorEdad: esMenor,
     ...(esMenor ? { apoderadoNombre: v.apoderado_nombre, apoderadoDocumento: v.apoderado_documento } : {}),
     tipoConsumo: v.tipo_consumo,
-    numeroPedido: v.numero_pedido,
+    // CL-06: vacíos = sin dato
+    numeroPedido: v.numero_pedido || null,
     fechaIncidente: v.fecha_incidente,
-    monto: Number(v.monto),
+    monto: v.monto ? Number(v.monto) : null,
     descripcionBien: v.descripcion_bien,
     tipoReclamo: v.tipo_reclamo,
     detalle: v.detalle,
     pedido: v.pedido,
     conformidad: v.conformidad,
+    aceptaPrivacidad: v.acepta_privacidad,
+    // La versión la fija el servidor: la que está publicada en /politica-privacidad
+    versionPoliticaPrivacidad: POLITICA_PRIVACIDAD_VERSION,
+    autorizaEncuesta: v.autoriza_encuesta,
     captchaToken,
   };
 

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Mail, MapPin, Facebook, Linkedin, Book, BadgeCheck } from 'lucide-react';
+import { Mail, MapPin, Phone, Facebook, Linkedin, Book, BadgeCheck, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
+import { EMPRESA } from '@/lib/empresa';
 
 const linkClass = "text-gray-400 transition-colors hover:text-white";
 const headingClass = "mb-4 text-sm font-semibold uppercase tracking-wider text-white";
@@ -44,11 +45,19 @@ const Footer = () => {
             <ul className="space-y-3 text-sm">
               <li className="flex items-center gap-3">
                 <Mail size={18} className="shrink-0 text-brand-300" aria-hidden />
-                <span className="break-all text-gray-400">servicios@overhaulmining</span>
+                <a href={`mailto:${EMPRESA.correo}`} className={`break-all ${linkClass}`}>
+                  {EMPRESA.correo}
+                </a>
+              </li>
+              <li className="flex items-center gap-3">
+                <Phone size={18} className="shrink-0 text-brand-300" aria-hidden />
+                <a href={`tel:+51${EMPRESA.telefono}`} className={linkClass}>
+                  {EMPRESA.telefono}
+                </a>
               </li>
               <li className="flex items-start gap-3">
                 <MapPin size={18} className="mt-0.5 shrink-0 text-brand-300" aria-hidden />
-                <span className="text-gray-400">Cajamarca Perú</span>
+                <span className="text-gray-400">{EMPRESA.domicilio}</span>
               </li>
             </ul>
           </div>
@@ -67,6 +76,12 @@ const Footer = () => {
                 <BadgeCheck size={18} className="shrink-0 text-brand-300" aria-hidden />
                 <Link href="/politica-calidad" className={linkClass}>
                   Política de Calidad
+                </Link>
+              </li>
+              <li className="flex items-center gap-3">
+                <ShieldCheck size={18} className="shrink-0 text-brand-300" aria-hidden />
+                <Link href="/politica-privacidad" className={linkClass}>
+                  Política de Privacidad
                 </Link>
               </li>
             </ul>
@@ -127,7 +142,7 @@ const Footer = () => {
 
         <div className="mt-12 border-t border-white/10 pt-8">
           <p className="text-center text-sm text-gray-500">
-            © {new Date().getFullYear()} OverHaul Mining. Todos los derechos reservados.
+            © {new Date().getFullYear()} {EMPRESA.razonSocial} · RUC {EMPRESA.ruc}. Todos los derechos reservados.
           </p>
         </div>
       </div>

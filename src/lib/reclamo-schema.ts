@@ -75,7 +75,8 @@ export const ReclamoCrearSchema = z
 
     // 2. Bien contratado
     tipo_consumo: opcion(TIPOS_CONSUMO),
-    numero_pedido: requerido("el número de pedido", 50),
+    // CL-06: opcionales (el Reglamento no los exige)
+    numero_pedido: z.string().trim().max(50, "Máximo 50 caracteres"),
     fecha_incidente: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Ingresa la fecha del incidente")
@@ -83,7 +84,7 @@ export const ReclamoCrearSchema = z
     monto: z
       .string()
       .trim()
-      .regex(/^\d+(\.\d{1,2})?$/, "Ingresa un monto válido (ej. 150.00)"),
+      .regex(/^(\d+(\.\d{1,2})?)?$/, "Ingresa un monto válido (ej. 150.00)"),
     descripcion_bien: requerido("la descripción", 1000),
 
     // 3. Detalle de la reclamación
@@ -92,6 +93,10 @@ export const ReclamoCrearSchema = z
     pedido: requerido("tu pedido", 2000),
 
     conformidad: z.boolean().refine((v) => v, "Debes aceptar los términos para continuar"),
+    // CL-02: consentimiento obligatorio (Ley 29733)
+    acepta_privacidad: z.boolean().refine((v) => v, "Debes aceptar la Política de Privacidad para continuar"),
+    // CL-03: finalidad adicional, siempre opcional
+    autoriza_encuesta: z.boolean(),
   })
   .superRefine((data, ctx) => {
     if (data.menor_edad !== "si") return;

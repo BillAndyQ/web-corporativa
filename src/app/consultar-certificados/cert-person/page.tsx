@@ -5,7 +5,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 interface certPerson {
   dni: string;
@@ -18,6 +18,7 @@ interface certPerson {
 
 function CertPersonContent() {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const [dni, setDni] = useState("");
   const [codigo, setCodigo] = useState("");
@@ -36,28 +37,23 @@ function CertPersonContent() {
     }
   };
 
-  // ✅ Cargar datos desde params
+  // Enlaces antiguos (p. ej. QR) con ?dni=&codigo=: se leen una vez y se borran de la barra de
+  // direcciones, para que el DNI no quede en el historial ni en enlaces compartidos (CL-10, Ley 29733).
   useEffect(() => {
     const dniParam = searchParams.get("dni");
     const codigoParam = searchParams.get("codigo");
+    if (!dniParam && !codigoParam) return;
 
     if (dniParam) setDni(dniParam);
     if (codigoParam) setCodigo(codigoParam);
+    if (dniParam && codigoParam) fetchData(dniParam, codigoParam);
 
-    if (dniParam && codigoParam) {
-      fetchData(dniParam, codigoParam);
-    }
-  }, [searchParams]);
+    router.replace(pathname, { scroll: false });
+  }, [searchParams, router, pathname]);
 
-  // ✅ Actualiza los query params al hacer clic en “Buscar”
+  // CL-10: la búsqueda ya no escribe el DNI en la URL
   const handleSearch = () => {
     if (!dni || !codigo) return;
-
-    // Construir nueva URL con los params
-    const newUrl = `?dni=${encodeURIComponent(dni)}&codigo=${encodeURIComponent(codigo)}`;
-    router.replace(newUrl); // o router.push(newUrl) si quieres que se pueda ir atrás
-
-    // Ejecutar búsqueda
     fetchData(dni, codigo);
   };
 

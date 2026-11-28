@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Toaster } from "sonner";
+import { EMPRESA } from "@/lib/empresa";
 import ReclamoForm from "./reclamo-form";
 
 export const metadata: Metadata = {
@@ -42,7 +43,7 @@ export default async function LibroReclamacionesPage() {
       </main>
 
       <footer className="border-t bg-background py-4 text-center text-sm text-muted-foreground">
-        Copyright © {new Date().getFullYear()} Reclamaciones
+        © {new Date().getFullYear()} {EMPRESA.razonSocial} · RUC {EMPRESA.ruc}
       </footer>
 
       <Toaster richColors position="top-center" />

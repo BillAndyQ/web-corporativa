@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Loader2, Printer } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm, useWatch, type Control, type FieldPath } from "react-hook-form";
 import { toast } from "sonner";
@@ -31,6 +32,7 @@ import {
   type ReclamoCrear,
   type ReclamoCrearInput,
 } from "@/lib/reclamo-schema";
+import { EMPRESA } from "@/lib/empresa";
 import { cn } from "@/lib/utils";
 import { Turnstile, type TurnstileHandle } from "./turnstile";
 
@@ -56,6 +58,8 @@ const valoresIniciales: Partial<ReclamoCrearInput> = {
   detalle: "",
   pedido: "",
   conformidad: false,
+  acepta_privacidad: false,
+  autoriza_encuesta: false,
 };
 
 const TIPOS_RECLAMO_INFO = [
@@ -103,6 +107,8 @@ type CampoBaseProps = {
   label: string;
   hint?: string;
   className?: string;
+  /** Sin asterisco ni obligación (CL-06). */
+  opcional?: boolean;
 };
 
 function CampoTexto({
@@ -111,6 +117,7 @@ function CampoTexto({
   label,
   hint,
   className,
+  opcional = false,
   ...inputProps
 }: CampoBaseProps & Omit<React.ComponentProps<typeof Input>, "name">) {
   return (
@@ -121,7 +128,7 @@ function CampoTexto({
         <FormItem className={className}>
           <FormLabel>
             {label}
-            <Requerido />
+            {opcional ? <span className="font-normal text-muted-foreground"> (opcional)</span> : <Requerido />}
           </FormLabel>
           <FormControl>
             <Input {...inputProps} {...field} value={(field.value as string | undefined) ?? ""} />
@@ -203,6 +210,65 @@ function CampoSelect({
   );
 }
 
+function CampoCasilla({
+  control,
+  name,
+  requerido = false,
+  children,
+}: {
+  control: Control<ReclamoCrearInput>;
+  name: "conformidad" | "acepta_privacidad" | "autoriza_encuesta";
+  requerido?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <div className="flex items-start gap-3">
+            <FormControl>
+              <Checkbox
+                checked={field.value === true}
+                onCheckedChange={(c) => field.onChange(c === true)}
+                onBlur={field.onBlur}
+                ref={field.ref}
+                className="mt-0.5"
+              />
+            </FormControl>
+            <FormLabel className="font-normal leading-snug">
+              {requerido && <span className="text-destructive">* </span>}
+              {children}
+            </FormLabel>
+          </div>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}
+
+/** CL-04: identificación del proveedor, como pide el formato de la hoja (Anexo I del Reglamento). */
+function DatosProveedor() {
+  return (
+    <dl className="grid gap-x-6 gap-y-2 rounded-lg border bg-muted/40 p-3 text-left text-xs sm:grid-cols-3">
+      <div>
+        <dt className="text-muted-foreground">Proveedor</dt>
+        <dd className="font-medium">{EMPRESA.razonSocial}</dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground">RUC</dt>
+        <dd className="font-medium">{EMPRESA.ruc}</dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground">Domicilio</dt>
+        <dd className="font-medium">{EMPRESA.domicilio}</dd>
+      </div>
+    </dl>
+  );
+}
+
 /* ---------- Pantalla de confirmación ---------- */
 
 function ReclamoEnviado({
@@ -222,6 +288,7 @@ function ReclamoEnviado({
         <CheckCircle2 className="mx-auto size-12 text-green-600" />
         <CardTitle className="text-xl">Reclamo registrado</CardTitle>
         <CardDescription>Tu hoja de reclamación fue registrada el {fechaLarga(fecha)}.</CardDescription>
+        <DatosProveedor />
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4 text-center">
         <div className="rounded-lg border bg-muted/50 px-6 py-3">
@@ -230,7 +297,7 @@ function ReclamoEnviado({
         </div>
         <p className="max-w-md text-sm text-muted-foreground">
           Guarda este número para dar seguimiento. Te responderemos a <strong>{correo}</strong> en un plazo no
-          mayor a quince (15) días calendario.
+          mayor a quince (15) días hábiles improrrogables.
         </p>
         <div className="flex flex-wrap justify-center gap-2 print:hidden">
           <Button variant="outline" onClick={() => window.print()}>
@@ -333,6 +400,7 @@ export default function ReclamoForm({ siteKey }: { siteKey?: string }) {
           </div>
         </div>
         <p className="text-center text-sm font-semibold tracking-wide">HOJA DE RECLAMACIÓN</p>
+        <DatosProveedor />
       </CardHeader>
 
       <CardContent>
@@ -437,6 +505,7 @@ export default function ReclamoForm({ siteKey }: { siteKey?: string }) {
                   name="numero_pedido"
                   label="N° de pedido:"
                   hint="Recibo, boleta, guía, etc"
+                  opcional
                 />
                 <CampoTexto
                   control={control}
@@ -452,7 +521,7 @@ export default function ReclamoForm({ siteKey }: { siteKey?: string }) {
                     <FormItem>
                       <FormLabel>
                         Monto del producto o servicio contratado objeto del reclamo:
-                        <Requerido />
+                        <span className="font-normal text-muted-foreground"> (opcional)</span>
                       </FormLabel>
                       <div className="relative">
                         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
@@ -545,30 +614,29 @@ export default function ReclamoForm({ siteKey }: { siteKey?: string }) {
               />
             </Seccion>
 
-            <FormField
-              control={control}
-              name="conformidad"
-              render={({ field }) => (
-                <FormItem>
-                  <div className="flex items-start gap-3">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value === true}
-                        onCheckedChange={(c) => field.onChange(c === true)}
-                        onBlur={field.onBlur}
-                        ref={field.ref}
-                        className="mt-0.5"
-                      />
-                    </FormControl>
-                    <FormLabel className="font-normal leading-snug">
-                      <span className="text-destructive">* </span>
-                      Me encuentro conforme con los términos de mi reclamo o queja.
-                    </FormLabel>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="flex flex-col gap-4">
+              <CampoCasilla control={control} name="conformidad" requerido>
+                Me encuentro conforme con los términos de mi reclamo o queja.
+              </CampoCasilla>
+              {/* CL-02 (Ley 29733): consentimiento previo, informado y expreso */}
+              <CampoCasilla control={control} name="acepta_privacidad" requerido>
+                He leído la{" "}
+                <Link
+                  href="/politica-privacidad"
+                  target="_blank"
+                  className="font-medium text-primary underline underline-offset-2"
+                >
+                  Política de Privacidad
+                </Link>{" "}
+                y acepto que Overhaul Mining E.I.R.L. trate mis datos para registrar, atender y responder mi
+                reclamo o queja.
+              </CampoCasilla>
+              {/* CL-03: finalidad adicional, opcional y separada */}
+              <CampoCasilla control={control} name="autoriza_encuesta">
+                (Opcional) Autorizo que me contacten después de atendido mi reclamo para evaluar la calidad y
+                satisfacción del proceso de atención.
+              </CampoCasilla>
+            </div>
 
             <ul className="flex flex-col gap-2 rounded-lg bg-muted/60 p-4 text-xs text-muted-foreground">
               <li>
@@ -581,12 +649,8 @@ export default function ReclamoForm({ siteKey }: { siteKey?: string }) {
                 un requisito previo para presentar una denuncia ante el Indecopi.
               </li>
               <li>
-                * El proveedor deberá dar respuesta al reclamo en un plazo no mayor a quince (15) días calendario,
-                pudiendo extender el plazo hasta quince días.
-              </li>
-              <li>
-                * Con la firma de este documento, el cliente autoriza a ser contactado después de la tramitación de la
-                reclamación para evaluar la calidad y satisfacción del proceso de atención de reclamaciones.
+                * El proveedor deberá dar respuesta al reclamo o queja en un plazo no mayor a quince (15) días hábiles
+                improrrogables.
               </li>
             </ul>
 
