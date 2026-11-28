@@ -16,7 +16,7 @@ const desktopItems: NavItem[] = [
   { href: "/servicios", label: "Servicios" },
   { href: "/cursos", label: "CURSOS" },
   { href: "/#nosotros", label: "Nosotros", icon: Users },
-  { href: "/reclamaciones", label: "Contacto", icon: Phone },
+  { href: "/#contacto", label: "Contacto", icon: Phone },
 ];
 
 const mobileItems: NavItem[] = [

@@ -28,7 +28,7 @@ Revisión del 2026-11-28.
 | CL-10 | Quitar el DNI de la URL al consultar certificados | Código | Media | ✅ (falta el servicio de certificados) |
 | CL-11 | Boletín: conectarlo con consentimiento o retirarlo | Código | Media | ⬜ |
 | CL-12 | Registro de participantes: conectarlo con consentimiento o retirarlo | Código + decisión | Media | ⬜ |
-| CL-13 | Enlace roto a `/contacto` | Código | Baja | ⬜ |
+| CL-13 | Enlace roto a `/contacto` | Código | Baja | ✅ |
 | CL-14 | Inscripción de los bancos de datos ante la ANPD | Trámite | Alta | ⬜ |
 | CL-15 | Revisión legal de los textos | Trámite | Alta | ⬜ |
 | CL-16 | Términos y condiciones de uso | Código + texto | Baja (opcional) | ⬜ |
@@ -266,6 +266,15 @@ Así no hace falta banner de cookies, porque el sitio no tiene analítica ni pí
 **Qué hacer:** apuntarlo a la sección de contacto de la página de inicio (`/#contacto`) o crear la página. Si se crea con un formulario, aplicar lo mismo que en CL-02.
 **Listo cuando:** el enlace lleva a una página o sección que existe.
 
+**Hecho (2026-11-28):**
+- [Footer.tsx](src/app/components/Footer.tsx): el enlace "contacto" ahora dice "Contacto" y apunta a `/#contacto`, la sección "Contáctanos" de la página de inicio. No se creó una página nueva ni un formulario.
+- [Navegacion.tsx](src/app/components/Navegacion.tsx): en el menú de escritorio, "Contacto" apuntaba a `/reclamaciones`. Ahora va a `/#contacto`, igual que en el menú del celular.
+- Verificado en el navegador: desde `/servicios`, el enlace del pie lleva a `/#contacto` y la sección queda a la vista.
+- Sección Contáctanos ([Secciones.tsx](src/app/components/Secciones.tsx)):
+  - la tarjeta "Teléfono" ahora muestra 976225732, con enlace `tel:`;
+  - el correo y la dirección de "Oficina Principal" salen de `EMPRESA`; antes decía solo "Cajamarca Perú".
+  - Verificado en el navegador.
+
 ## CL-14 · Inscripción de los bancos de datos ante la ANPD
 
 **Norma:** Ley 29733, arts. 29 y 34, y DS 016-2024-JUS.
@@ -296,6 +305,7 @@ Primero conviene consultar si la empresa ya tiene bancos inscritos en el Registr
 |---|---|---|
 | 2026-11-28 | — | Revisión inicial y creación de esta lista |
 | 2026-11-28 | CL-09 | Video de inicio con fachada (`VideoYoutube.tsx`): no contacta a Google hasta el clic y usa `youtube-nocookie.com` |
+| 2026-11-28 | CL-13 | Enlaces "Contacto" del pie y del menú de escritorio apuntan a `/#contacto`; Contáctanos muestra el teléfono y el domicilio completo |
 | 2026-11-28 | CL-10 | La consulta de certificados ya no deja el DNI en la URL; los enlaces antiguos se leen y se limpian |
 | 2026-11-28 | CL-07, CL-08 | Pie del sitio y de reclamaciones con razón social, RUC, domicilio, correo y teléfono (desde `EMPRESA`) |
 | 2026-11-28 | CL-04, CL-05, CL-06 | Datos del proveedor en la hoja; plazo en días hábiles (feriados de Perú) en la web, el backend y OVERSITE; N° de pedido y monto opcionales |

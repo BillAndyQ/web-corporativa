@@ -4,6 +4,7 @@ import { Truck, PhoneCall, Mail, Target, Eye, Users } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import SeccionServices from './SeccionServices';
+import { EMPRESA } from '@/lib/empresa';
 
 const services = [
   {
@@ -153,18 +154,22 @@ function Secciones() {
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {/* Phone */}
-            <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+            <a
+              href={`tel:+51${EMPRESA.telefono}`}
+              className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+            >
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50">
                 <PhoneCall className="h-6 w-6 text-brand-600" aria-hidden />
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900">Teléfono</h3>
+                <p className="text-gray-600">{EMPRESA.telefono}</p>
               </div>
-            </div>
+            </a>
 
             {/* Email */}
             <a
-              href="mailto:servicios@overhaulmining.com"
+              href={`mailto:${EMPRESA.correo}`}
               className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
             >
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-50">
@@ -172,7 +177,7 @@ function Secciones() {
               </div>
               <div className="min-w-0">
                 <h3 className="font-semibold text-gray-900">Email</h3>
-                <p className="break-all text-gray-600">servicios@overhaulmining.com</p>
+                <p className="break-all text-gray-600">{EMPRESA.correo}</p>
               </div>
             </a>
 
@@ -183,7 +188,7 @@ function Secciones() {
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900">Oficina Principal</h3>
-                <p className="text-gray-600">Cajamarca Perú</p>
+                <p className="text-gray-600">{EMPRESA.domicilio}</p>
               </div>
             </div>
           </div>
