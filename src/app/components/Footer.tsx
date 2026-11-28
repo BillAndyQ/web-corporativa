@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, MapPin, Phone, Facebook, Linkedin, Book, BadgeCheck, ShieldCheck } from 'lucide-react';
+import { Mail, MapPin, Phone, Facebook, Linkedin, Book, BadgeCheck, ShieldCheck, FileText } from 'lucide-react';
 import Link from 'next/link';
 import { EMPRESA } from '@/lib/empresa';
 
@@ -82,6 +82,12 @@ const Footer = () => {
                 <ShieldCheck size={18} className="shrink-0 text-brand-300" aria-hidden />
                 <Link href="/politica-privacidad" className={linkClass}>
                   Política de Privacidad
+                </Link>
+              </li>
+              <li className="flex items-center gap-3">
+                <FileText size={18} className="shrink-0 text-brand-300" aria-hidden />
+                <Link href="/terminos" className={linkClass}>
+                  Términos de Uso
                 </Link>
               </li>
             </ul>

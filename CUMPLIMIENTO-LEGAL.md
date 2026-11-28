@@ -31,7 +31,7 @@ Revisión del 2026-11-28.
 | CL-13 | Enlace roto a `/contacto` | Código | Baja | ✅ |
 | CL-14 | Inscripción de los bancos de datos ante la ANPD | Trámite | Alta | ⬜ |
 | CL-15 | Revisión legal de los textos | Trámite | Alta | ⬜ |
-| CL-16 | Términos y condiciones de uso | Código + texto | Baja (opcional) | ⬜ |
+| CL-16 | Términos y condiciones de uso | Código + texto | Baja (opcional) | 🟨 (falta CL-15) |
 
 Orden sugerido: CL-07 y CL-09 (rápidos), luego CL-01, que es necesario para CL-02, CL-11 y CL-12. Después CL-02 a CL-06 juntos (tocan el mismo formulario y el backend), y por último el resto. CL-15 se hace al terminar los textos, y CL-14 en paralelo.
 
@@ -289,13 +289,21 @@ Primero conviene consultar si la empresa ya tiene bancos inscritos en el Registr
 
 ## CL-15 · Revisión legal de los textos
 
-**Tipo:** trámite. Que un abogado revise la política de privacidad (CL-01), los textos de consentimiento (CL-02 y CL-03), los términos de uso (CL-16) y si el Libro de Reclamaciones aplica a la empresa aunque atienda sobre todo a otras empresas (B2B).
+**Tipo:** trámite. Que un abogado revise la política de privacidad (CL-01, `/politica-privacidad`), los textos de consentimiento (CL-02 y CL-03), los términos de uso (CL-16, `/terminos`) y si el Libro de Reclamaciones aplica a la empresa aunque atienda sobre todo a otras empresas (B2B).
 **Listo cuando:** hay una versión aprobada de cada texto.
 
 ## CL-16 · Términos y condiciones de uso (opcional)
 
 **Qué hacer:** crear la página `/terminos`: propiedad intelectual de los contenidos, uso permitido, límites de responsabilidad sobre la información publicada y ley aplicable (Perú). Enlazarla desde el pie.
 **Listo cuando:** la página existe y está enlazada.
+
+**Hecho (2026-11-28):**
+- Página [terminos/page.tsx](src/app/terminos/page.tsx), con el mismo estilo que la política de privacidad. Tiene 12 secciones: titular, aceptación, finalidad (la información es referencial y no es una oferta), uso permitido, consulta de certificados (prevalece el certificado original), propiedad intelectual, enlaces de terceros, responsabilidad (sin limitar los derechos del consumidor), datos personales (enlace a la política), reclamos (enlace al Libro), cambios y ley aplicable (Perú).
+- Los datos de la empresa salen de `EMPRESA`.
+- Enlace "Términos de Uso" en el pie ([Footer.tsx](src/app/components/Footer.tsx)).
+- Verificado en el navegador: desde el pie se llega a `/terminos` y los enlaces internos funcionan.
+
+**Pendiente:** revisión legal (CL-15). Al cambiar el texto, actualizar la fecha `actualizacion` del archivo.
 
 ---
 
@@ -305,6 +313,7 @@ Primero conviene consultar si la empresa ya tiene bancos inscritos en el Registr
 |---|---|---|
 | 2026-11-28 | — | Revisión inicial y creación de esta lista |
 | 2026-11-28 | CL-09 | Video de inicio con fachada (`VideoYoutube.tsx`): no contacta a Google hasta el clic y usa `youtube-nocookie.com` |
+| 2026-11-28 | CL-16 | Página `/terminos`, enlazada desde el pie. Falta la revisión legal |
 | 2026-11-28 | CL-13 | Enlaces "Contacto" del pie y del menú de escritorio apuntan a `/#contacto`; Contáctanos muestra el teléfono y el domicilio completo |
 | 2026-11-28 | CL-10 | La consulta de certificados ya no deja el DNI en la URL; los enlaces antiguos se leen y se limpian |
 | 2026-11-28 | CL-07, CL-08 | Pie del sitio y de reclamaciones con razón social, RUC, domicilio, correo y teléfono (desde `EMPRESA`) |
