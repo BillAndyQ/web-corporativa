@@ -2,7 +2,7 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 
-/** Widget de Cloudflare Turnstile (captcha del Libro de Reclamaciones). */
+/** Widget de Cloudflare Turnstile (captcha de los formularios públicos). */
 
 type OpcionesTurnstile = {
   sitekey: string;

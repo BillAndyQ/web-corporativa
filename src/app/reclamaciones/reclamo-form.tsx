@@ -34,7 +34,7 @@ import {
 } from "@/lib/reclamo-schema";
 import { EMPRESA } from "@/lib/empresa";
 import { cn } from "@/lib/utils";
-import { Turnstile, type TurnstileHandle } from "./turnstile";
+import { Turnstile, type TurnstileHandle } from "@/components/turnstile";
 
 type Campo = FieldPath<ReclamoCrearInput>;
 

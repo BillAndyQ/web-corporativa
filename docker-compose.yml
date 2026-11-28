@@ -4,7 +4,7 @@
 #   2. Levantar antes OVERSITE (OVERHAUL/docker-compose.yml): crea la red "oversite_app".
 #   3. docker compose up -d --build
 # Si cambia NEXT_PUBLIC_API_URL hay que reconstruir (--build): queda fijada en el JS.
-# OVERSITE_API_URL y TURNSTILE_SITE_KEY se leen al ejecutar: basta con reiniciar.
+# OVERSITE_API_URL y TURNSTILE_* se leen al ejecutar: basta con reiniciar.
 
 name: web-corporativa
 
@@ -18,9 +18,12 @@ services:
     container_name: web_corporativa
     restart: unless-stopped
     environment:
-      # Libro de Reclamaciones: el servidor de Next llama al backend de OVERSITE por la red interna
+      # Reclamaciones y consulta de certificados: el servidor de Next llama al backend de OVERSITE por la red interna
       OVERSITE_API_URL: ${OVERSITE_API_URL:-http://backend:3000/api}
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      # Consulta de certificados: el servidor de Next verifica el captcha antes de consultar al backend
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      TURNSTILE_HOSTNAMES: ${TURNSTILE_HOSTNAMES:-}
     ports:
       - "127.0.0.1:${WEB_PORT:-3000}:3000"
     networks:
