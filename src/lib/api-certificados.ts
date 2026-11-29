@@ -62,6 +62,11 @@ export async function buscarEnOversite(
     if (res.status === 429) {
       return { ok: false, respuesta: errorJson("Demasiadas consultas. Espera un minuto y vuelve a intentarlo.", 429) };
     }
+    if (res.status === 404) {
+      // La ruta no existe en el backend (versión sin la consulta pública): no mostrar el "Cannot GET ..." de Nest
+      console.error(`El backend de OVERSITE no tiene ${ruta} (404): ¿está desplegada la rama de consulta pública?`);
+      return { ok: false, respuesta: errorJson("La consulta no está disponible. Inténtalo más tarde.", 503) };
+    }
     const m = (data as { message?: unknown } | null)?.message;
     const texto = Array.isArray(m) ? m[0] : m;
     const mensaje = typeof texto === "string" && res.status < 500 ? texto : "No se pudo realizar la consulta.";
